@@ -107,16 +107,19 @@ export default function Graph() {
       else setIsLoading(true)
       setError(null)
       try {
-        const data = await api<DocsResp>('/v3/documents/documents', {
-          method: 'POST',
-          body: JSON.stringify({
-            page,
-            limit: PAGE_SIZE,
-            sort: 'createdAt',
-            order: 'desc',
-            ...(selectedContainerTags ? { containerTags: selectedContainerTags } : {}),
-          }),
+        const body = JSON.stringify({
+          page,
+          limit: PAGE_SIZE,
+          sort: 'createdAt',
+          order: 'desc',
+          ...(selectedContainerTags ? { containerTags: selectedContainerTags } : {}),
         })
+        let data: DocsResp
+        try {
+          data = await api<DocsResp>('/v3/documents/documents', { method: 'POST', body })
+        } catch {
+          data = await api<DocsResp>('/v3/documents/list', { method: 'POST', body })
+        }
         setPagination(data.pagination)
         setDocuments((prev) => (append ? [...prev, ...data.documents] : data.documents))
       } catch (e) {

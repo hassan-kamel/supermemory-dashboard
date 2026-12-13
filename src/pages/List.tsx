@@ -4,7 +4,7 @@ import {
   ArrowRight, FileText, Globe, Image as ImageIcon, Loader2, Plus, Type as TypeIcon,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { api, type DocSummary } from '../api'
+import { api, normalizeDoc, type DocSummary } from '../api'
 import { btnPrimary, btnSecondary, chipBlue, chipGreen, chipNeutral, sectionLabel, typeAccent } from '../ui'
 
 type ListResp = {
@@ -57,8 +57,9 @@ export default function List() {
             ...(tagFilter ? { containerTags: [tagFilter] } : {}),
           }),
         })
-        const list = extractDocs(r)
-        setPagination((r as ListResp).pagination ?? null)
+        const list = extractDocs(r).map(normalizeDoc)
+        const pagination = (r as ListResp).pagination ?? null
+        setPagination(pagination)
         setDocs((prev) => (append ? [...prev, ...list] : list))
       } catch (e) { setErr((e as Error).message) }
       finally { setLoading(false); setLoadingMore(false) }

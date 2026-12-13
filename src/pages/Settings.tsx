@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, getConfig, saveConfig } from '../api'
 import { btnPrimary, helper, input, label, sectionLabel } from '../ui'
@@ -9,6 +9,19 @@ export default function Settings() {
   const [baseUrl, setBaseUrl] = useState(initial?.baseUrl ?? '/api')
   const [apiKey, setApiKey] = useState(initial?.apiKey ?? '')
   const [status, setStatus] = useState<{ msg: string; ok: boolean } | null>(null)
+
+  // Optional bootstrap from gitignored public/config.local.json (local install helper)
+  useEffect(() => {
+    if (initial?.apiKey) return
+    void fetch('/config.local.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c: { baseUrl?: string; apiKey?: string } | null) => {
+        if (!c?.apiKey) return
+        setBaseUrl(c.baseUrl || '/api')
+        setApiKey(c.apiKey)
+      })
+      .catch(() => {})
+  }, [initial?.apiKey])
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -31,7 +44,10 @@ export default function Settings() {
           Settings
         </h1>
         <p className="mt-1 text-[13px] text-[--fg-3]">
-          Point this dashboard at your self-hosted supermemory instance.
+          Point this dashboard at your self-hosted API (Hassan: local `:8787` via `/api` proxy).
+          Lanes: <code className="mono text-[--fg]">dsquares</code>,{' '}
+          <code className="mono text-[--fg]">personal</code>,{' '}
+          <code className="mono text-[--fg]">side-projects</code>.
         </p>
       </div>
 

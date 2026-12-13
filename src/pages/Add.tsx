@@ -80,7 +80,7 @@ export default function Add() {
             />
             <input
               type="text" value={containerTag} onChange={(e) => setContainerTag(e.target.value)}
-              placeholder="containerTag (optional, e.g. hermes)"
+              placeholder="containerTag (dsquares | personal | side-projects)"
               className={input}
             />
             <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ export default function Add() {
             />
             <input
               type="text" value={containerTag} onChange={(e) => setContainerTag(e.target.value)}
-              placeholder="containerTag (optional)"
+              placeholder="containerTag (dsquares | personal | side-projects)"
               className={input}
             />
             <div className="flex items-center gap-3">

@@ -52,7 +52,31 @@ export type DocSummary = {
   type?: string
   createdAt?: string
   updatedAt?: string
+  containerTag?: string
   containerTags?: string[]
+}
+
+/** Normalize s11ngh / official local document shapes for the UI. */
+export function normalizeDoc(d: DocSummary): DocSummary {
+  const content = d.content ?? d.summary ?? ''
+  const tags =
+    d.containerTags && d.containerTags.length > 0
+      ? d.containerTags
+      : d.containerTag
+        ? [d.containerTag]
+        : []
+  return {
+    ...d,
+    title:
+      d.title ||
+      d.customId ||
+      content.replace(/\s+/g, ' ').trim().slice(0, 80) ||
+      d.id ||
+      '(untitled)',
+    summary: d.summary ?? content.replace(/\s+/g, ' ').trim().slice(0, 420),
+    type: d.type ?? 'text',
+    containerTags: tags,
+  }
 }
 
 /** v3/v4 search response item. v3 puts matched text in chunks[]; v4 in chunk/memory/content. */
